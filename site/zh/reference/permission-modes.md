@@ -1,7 +1,7 @@
 ---
 title: 权限模式
 description: 五种权限模式、规则引擎的规则形式与求值顺序、严格规则的 auto 模式及其风险分类器，以及 /permissions 和 /auto-mode 命令。
-distilled-from: dsh-cc v0.9.5 (4465ee18)
+distilled-from: dsh-cc v0.9.7 (2b06d703)
 ---
 
 # 权限模式
@@ -91,6 +91,28 @@ UI 遵循 `permissions.defaultMode`：statusline、会话切换、Shift+Tab 循�
 allow 规则。"Allow for this session" 授权在所有非 plan 模式下都适用于规则产生的
 ask。
 
+### MCP 工具分类
+
+在 `auto` 模式下，MCP 工具调用会在分类器阶段之前——也就是在任何 System One
+gauge 裁决之前——解析出一个确定性的权限类别。`readOnly` 的行为与内置只读工具
+一致：plan 模式自动允许，gauge 从不裁决它。它以一张精选表的形式发布，锚定
+2026-11-15 的工具列表（仅 `serena`：`initial_instructions`、`find_symbol`、
+`find_referencing_symbols`、`find_declaration`、`find_implementations`、
+`get_symbols_overview`、`get_diagnostics_for_file`、`search_for_pattern`、
+`list_mcp_resources`、`read_mcp_resource`），也可以通过
+`permissions.mcpToolClasses` 从可信层设置按服务器自行配置。`workspaceWrite`
+只能由设置给出——精选表从不断言它——并且只有通过逐值的受保护筛查之后才跳过
+gauge 裁决：任何一个参数字符串值匹配生效的 `permissions.protectedFiles` 模式，
+该调用就会变成一个确定性的 ask。`permissions.trustMcpAnnotations`（默认关闭）
+是最后的回退；服务器自报的 `readOnlyHint` 只跳过 gauge，既不会设置
+`workspaceWrite`，也不会放宽 plan 模式。
+
+解析按工具进行，顺序是设置 > 精选 > （可选）注解：存在设置条目时，它会整体
+替换该服务器的精选条目（`"serena": {}` 等同于替换为空；`false` 关闭该服务器的
+分类，注解也一并关闭）；同一个工具同时出现在两个类别中则视为未分类，而未分类的
+调用保持原有的 gauge 路径。显式的 deny/ask 规则、HIGH 风险以及
+`bypassPermissions` 仍然胜过分类结果。
+
 ### 可选的 LLM 分类器阶段
 
 `auto` 可以通过 `permissions.autoMode` 设置节武装一个 **LLM 风险分类器阶段**。
@@ -172,6 +194,8 @@ ask。
 | `permissions.dangerousPatterns` | HIGH 档的模式（替换语义）。 |
 | `permissions.mediumPatterns` | 替换精选 MEDIUM 档的模式（替换语义）。 |
 | `permissions.criticalDeny` | 追加到绕行免疫 critical 档的只追加列表。 |
+| `permissions.mcpToolClasses` | `Record<server, { readOnlyTools?: string[]; workspaceWriteTools?: string[] } \| false>`——按服务器的 MCP 工具分类表。`false` 关闭该服务器的条目（含注解）；存在但为空的对象则替换该服务器的精选表。工具名是服务器本地的（不带 `mcp__` 前缀）。仅可信层（用户、`--settings` flag、托管策略）。 |
+| `permissions.trustMcpAnnotations` | 布尔，默认 `false`——可选回退到服务器自报的 `readOnlyHint` 注解；只跳过 gauge，不做只读放大。仅可信层。 |
 | `permissions.autoMode.hard_deny` / `soft_deny` / `allow` / `environment` | 支持 `$defaults` 展开的分类器策略槽位。 |
 | `permissions.autoMode.classifyAllShell` | 在 `auto` 下挂起每一条 bash/PowerShell allow 规则。 |
 | `permissions.autoMode.classifier` | `{ enabled, route, timeoutMs, cacheMaxEntries }`，武装 LLM 阶段；另有 `secondPass`、`auditFullText`、`backend`、`gaugeAllowThreshold` 和 `ambiguityAsk`。 |

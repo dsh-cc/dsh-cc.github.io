@@ -93,6 +93,16 @@ Three properties matter for durability:
    registered at plugin load so persistence resumes it; settings changes reset
    classifier state via `rebuild()`.
 
+### MCP tool rules
+
+A bare `mcp__<server>` rule is server-wide: it matches every
+`mcp__<server>__<tool>` call from that server, with the same semantics as
+Claude Code. `auto` mode's rule filtering does not suspend it — that form is
+neither a shell allow nor a `Task`/`Agent` allow — so
+`permissions.allow: ["mcp__serena"]` releases a server's tools there too.
+[Permission modes](/reference/permission-modes) covers how `auto` classifies
+MCP calls before the classifier stage ever sees them.
+
 ## The risk classifier
 
 The static risk classifier runs in every mode (`classifierEnabled`, default

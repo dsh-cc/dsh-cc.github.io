@@ -21,9 +21,9 @@ $ npm install -g @deepseek-ai/dsh @dsh-cc/cli
 $ dsh-cc
 ```
 
-`dsh-cc` requires `dsh` **>= 0.2.2-rc.1**, and the launcher enforces that floor at bootstrap. This floor tracks the dsh-cc development line; the verified per-release pairings are listed in the table under Upgrading.
+`dsh-cc` v0.9.7 requires `dsh` **>= 0.3.0-rc.2**. That is the peer baseline every published package declares for its `@deepseek-ai/dsh-*` dependencies, and the version CI verifies the release against. The launcher's bootstrap gate is looser: it only refuses to start below **0.2.2-rc.5**, so an older harness launches without being supported. The verified per-release pairings are listed in the table under Upgrading.
 
-Already have `dsh` **>= 0.2.2-rc.1**? Install only the launcher:
+Already have `dsh` **>= 0.3.0-rc.2**? Install only the launcher:
 
 ```sh
 $ npm install -g @dsh-cc/cli
@@ -36,13 +36,15 @@ Official packages come only from the `@dsh-cc` npm scope.
 
 ### Optional: official plugins
 
-The install above is the whole quick start. Five optional official plugins — shipped through the dsh-cc repo's `dsh-cc` marketplace — add preconfigured subagent lanes, a document-writing toolkit, and external model bridges:
+The install above is the whole quick start. Seven optional official plugins — shipped through the dsh-cc repo's `dsh-cc` marketplace — add preconfigured subagent lanes, a document-writing toolkit, external model bridges, mathematical research, and the dsh-cc operating mode:
 
 - **`dsh-cc-agents`** — the `dsh-cc-agents:critic` (reasoning and plan review), `dsh-cc-agents:executor` (mechanical execution), and `dsh-cc-agents:marathon` (long-horizon, repo-wide work) subagents, plus five skills: orchestration routing, data analysis, `vwa-writing` (evidence-checked document review), `formal-design` (bounded TLA+ and Lean design checks), and `vwa-batch` (unattended multi-page VWA review batches driven to a ledger).
 - **`dsh-cc-writing`** — a document-writing toolkit: article writing, article review, and language editing for Chinese and English articles, with a run protocol that keeps briefs, plans, reviews, and preservation checks on disk.
 - **`dsh-cc-shunt`** — gates that redirect bulk file reads and boilerplate generation to cheap-lane worker subagents, keeping large file corpora out of the main context.
 - **`cc-codex-bridge`** — an approval-free Codex rescue lane: a PreToolUse hook auto-allows exactly one canonical, locked-down Codex invocation per session run, so a stuck session can hand a task to Codex without a permission checkpoint.
 - **`cc-grok-bridge`** — the same pattern for a Grok review lane: one canonical invocation is auto-allowed, so external Grok review passes need no per-run approval.
+- **`dsh-cc-math`** — a mathematical research skill, `math-research`: Lean 4 formalization with a graded fidelity record, budgeted proof search against Mathlib premise retrieval, and evaluator-gated discovery loops. The Lean kernel is the only proof authority.
+- **`dsh-cc-mode`** — the dsh-cc operating mode, activated by typing `/dsh-cc-mode`: plan-first gating, three-seat review, evidence discipline, playbook-routed work, and a worker contract for plain subagents.
 
 Install them inside a session:
 
@@ -70,6 +72,8 @@ On the first launch after an upgrade, the launcher re-runs the profile's bundle 
 
 | dsh-cc release | Verified dsh |
 | --- | --- |
+| v0.9.7 | 0.3.0-rc.2 |
+| v0.9.6 | 0.2.2-rc.5 |
 | v0.9.5 | 0.2.2-rc.1 |
 | v0.9.4 | 0.2.2-rc.1 |
 | v0.9.3 | 0.2.1-rc.5 |

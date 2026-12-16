@@ -10,7 +10,7 @@ description: How dsh-cc composes itself from dsh profiles and bundles, and how i
 - **Story A — dsh-native composition.** dsh-cc itself is installed as ordinary dsh plugins grouped into `@dsh-cc/bundle-*` packages and mounted into a dsh profile. Your local tweaks live in a `cordis.patch.yml` file.
 - **Story B — Claude Code plugin loading.** Through the cc-plugin-loader, dsh-cc can discover and mount existing on-disk Claude Code plugins (a `plugin.json` manifest plus component directories), so plugin assets you already have keep working.
 
-Prerequisites: dsh >= 0.2.2-rc.1 with the `@dsh-cc/cli` launcher installed (`npm install -g @dsh-cc/cli`).
+Prerequisites: dsh >= 0.3.0-rc.2 with the `@dsh-cc/cli` launcher installed (`npm install -g @dsh-cc/cli`).
 
 ## Story A: dsh profiles and bundles
 
@@ -160,7 +160,7 @@ On the manager side, `.cursor-plugin` marketplaces and manifests are consumed id
 
 ## Official plugins
 
-Five official plugins ship through the `dsh-cc` marketplace.
+Seven official plugins ship through the `dsh-cc` marketplace: subagent lanes, a document-writing toolkit, context-shunt gates, two external model bridges, mathematical research, and the dsh-cc operating mode.
 
 ### dsh-cc-agents — critic, executor, and marathon subagents
 
@@ -195,6 +195,10 @@ Notes:
 - If your workspace defines file-based agents named `deep-reasoner` or `fast-worker`, the bare names resolve to your workspace definitions; the plugin copies resolve only by the exact scoped ids. Both appear in the agent catalog, with the plugin copies distinguishable by their descriptions.
 - The agents request the `opus` / `sonnet` / `fable` aliases but do not require them: an unconfigured alias degrades to inheriting the parent's route — everything works, lane separation is lost.
 
+A critic review of a plan or design opens with `VERDICT` — `GO`, `GO-WITH-CHANGES`, or `NO-GO`, and `BLOCKED` when the material it was pinned to read is missing or mismatched — followed by a severity-ranked finding list anchored to `file:line`. Brief it with the material's paths and pinned version plus that output contract; a bare "review this" gets agreement, not defects.
+
+On a dev checkout the two `/plugin update` commands are not needed: `scripts/sync-local-profile.sh` refreshes the installed plugin cache itself once it has synced the `@dsh-cc` libs, so a rebuild plus a sync is enough. The refresh compares a fingerprint of the plugin sources against the stamp kept in the cache directory and re-materializes the cache in place under the same version — exactly the step `/plugin update` skips when the version is unchanged — so those two commands are only for release installs.
+
 ### Serena hooks (gated)
 
 The plugin also ships optional Serena code-intelligence hooks: a PreToolUse remind on `read`/`grep` (and serena tool calls) that nudges the model toward symbolic tools after a burst of raw reads/greps — a short deny + nudge, at most once per two minutes per session — and a SessionEnd cleanup of the session's hook state, `<project>/.serena/hook_data/<session-id>/`.
@@ -202,8 +206,10 @@ The plugin also ships optional Serena code-intelligence hooks: a PreToolUse remi
 Both are double-gated no-ops unless the current session's project is serena-onboarded (`.serena/project.yml` found by walking up from the session cwd through the git toplevel) **and** `serena-hooks` resolves on `PATH`:
 
 ```sh
-uv tool install git+https://github.com/oraios/serena@v1.7.0
+uv tool install git+https://github.com/oraios/serena@v2.1.0
 ```
+
+The installed pin supplies `serena`, `serena-agent`, and `serena-hooks`; health checks and indexing use the installed `serena` binary rather than re-resolving a possibly different release through `uvx`.
 
 The gate wrapper pins `SERENA_HOME=<repo>/.serena`: serena's default `~/.serena/hook_data` sits outside the session sandbox and serena swallows the write failure — without the pin the counters never persist and the hooks silently no-op. `.serena/hook_data/` is gitignored; state is per session id and removed at session end.
 
@@ -277,6 +283,18 @@ Each bridge lets a session run exactly one canonical, locked-down invocation, `n
 - A non-empty `BASH_ENV` or `ENV` disarms the lane. In dsh-cc's own repo dev sessions arming is refused (`anchor-under-writable-root`).
 
 **Security model.** Installing a bridge drops the human checkpoint for that one command form. The unattended CLI may run any subprocess the outer sandbox permits, including git push, ssh, cloud CLIs, and unlimited networking; only the filesystem write boundary holds. A hostile prompt or repository content can read the shadowed credential. Uninstalling or disabling the plugin is the kill switch.
+
+### dsh-cc-math — mathematical research with Lean 4
+
+Official plugin for mathematical research. It ships one skill — **`math-research`** (`/plugin install dsh-cc-math@dsh-cc`) — that turns a natural-language proposition into a Lean 4 statement with a graded fidelity record, searches for a proof under a fixed budget against Mathlib premise retrieval, and runs discovery loops gated by an independent evaluator. The Lean kernel is the only proof authority; fidelity checks are graded, not assumed.
+
+Node 24 is recommended: premise retrieval and the experience store use `node:sqlite` with FTS5, and the scripts fail closed with a version diagnostic when it is absent instead of degrading silently. The plugin provisions a pinned Lean 4 and Mathlib once into `.math/env/` inside the workspace — the only networked step, and nothing is written to your home directory. Python `>=3.10` with `sympy` is optional for computational checks: without it `computation_verified` is `not-applicable`, never `pass`.
+
+### dsh-cc-mode — the dsh-cc operating mode
+
+Adds the dsh-cc operating mode, activated by typing `/dsh-cc-mode` (`/plugin install dsh-cc-mode@dsh-cc`): plan-first gating, three-seat review for irreversible or expensive choices, evidence discipline, and playbook-routed work across 8 playbooks — `investigation`, `bug-fix`, `feature`, `refactoring`, `design-doc`, `ship-pr`, `long-run`, and `pause-safely`. It also ships a worker contract for plain subagents.
+
+Irreversible actions are enumerated, and only the top-level in-mode agent may execute them, after the operator confirms the exact action at the point of execution. There is no persistent mode flag: the mode's state is the conversation context, the todo list, and a goal objective when a long run is active, so typing `/dsh-cc-mode` again re-establishes it.
 
 ## Authoring a plugin
 

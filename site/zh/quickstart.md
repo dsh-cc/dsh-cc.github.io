@@ -21,9 +21,9 @@ $ npm install -g @deepseek-ai/dsh @dsh-cc/cli
 $ dsh-cc
 ```
 
-`dsh-cc` 要求 `dsh` **>= 0.2.2-rc.1**，启动器会在引导时强制检查这一下限。该下限随 dsh-cc 的开发线变动，各发布版本对应的已验证配对见“升级”一节中的表格。
+`dsh-cc` v0.9.7 要求 `dsh` **>= 0.3.0-rc.2**。这是每个已发布包为其 `@deepseek-ai/dsh-*` 依赖声明的 peer 基线，也是 CI 验证该版本时使用的 harness 版本。启动器的引导门禁更宽松：只在低于 **0.2.2-rc.5** 时拒绝启动，因此旧版 harness 能启动，但不在支持范围内。各发布版本对应的已验证配对见“升级”一节中的表格。
 
-如果已经安装 `dsh` **>= 0.2.2-rc.1**，只需安装启动器：
+如果已经安装 `dsh` **>= 0.3.0-rc.2**，只需安装启动器：
 
 ```sh
 $ npm install -g @dsh-cc/cli
@@ -36,13 +36,15 @@ $ dsh-cc
 
 ### 可选：官方插件
 
-以上安装就是完整的快速开始。另有五个可选官方插件——通过 dsh-cc 仓库自带的 `dsh-cc` marketplace 分发——提供预配置好的子代理通道、一套文档写作工具包，以及外部模型桥接：
+以上安装就是完整的快速开始。另有七个可选官方插件——通过 dsh-cc 仓库自带的 `dsh-cc` marketplace 分发——提供预配置好的子代理通道、一套文档写作工具包、外部模型桥接、数学研究，以及 dsh-cc 工作模式：
 
 - **`dsh-cc-agents`** — `dsh-cc-agents:critic`（推理与方案评审）、`dsh-cc-agents:executor`（机械执行）和 `dsh-cc-agents:marathon`（长周期、全仓库级工作）三个子代理，外加五个 skill：编排路由、数据分析、`vwa-writing`（证据核验的文档评审）、`formal-design`（有界 TLA+ 与 Lean 设计检查）和 `vwa-batch`（无人值守的多页 VWA 评审批，一路推进到批账本）。
 - **`dsh-cc-writing`** — 文档写作工具包：面向中英文文章的写作、评审与语言编辑，运行协议会把简报、计划、评审和保真检查都留在磁盘上。
 - **`dsh-cc-shunt`** — 把大批量文件读取和模板代码生成重定向到廉价通道的工作子代理，让大文件语料不进入主上下文。
 - **`cc-codex-bridge`** — 一条免审批的 Codex 救援通道：PreToolUse hook 会在每次会话运行中自动放行唯一一条规范化、锁定参数的 Codex 调用，让卡住的会话可以把任务交给 Codex，而无需经过权限检查点。
 - **`cc-grok-bridge`** — 同样的模式用于 Grok 评审通道：自动放行唯一一条规范化调用，外部 Grok 评审无需逐次审批。
+- **`dsh-cc-math`** — 一个数学研究 skill `math-research`：带分级保真记录的 Lean 4 形式化、在 Mathlib 前提检索下按预算搜索证明，以及需通过评估器的发现循环。只有 Lean 内核是证明的权威。
+- **`dsh-cc-mode`** — dsh-cc 工作模式，输入 `/dsh-cc-mode` 即可激活：计划优先门禁、三席评审、证据纪律、按 playbook 路由的工作，以及面向普通子代理的 worker 契约。
 
 在会话内安装：
 
@@ -70,6 +72,8 @@ $ dsh-cc
 
 | dsh-cc release | Verified dsh |
 | --- | --- |
+| v0.9.7 | 0.3.0-rc.2 |
+| v0.9.6 | 0.2.2-rc.5 |
 | v0.9.5 | 0.2.2-rc.1 |
 | v0.9.4 | 0.2.2-rc.1 |
 | v0.9.3 | 0.2.1-rc.5 |

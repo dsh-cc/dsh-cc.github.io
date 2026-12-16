@@ -14,9 +14,9 @@ installing the `dsh-cc-agents` plugin alone selects nothing.
 
 ## Prerequisites
 
-- dsh >= 0.2.2-rc.1 with the `@dsh-cc/cli` launcher installed.
+- dsh >= 0.3.0-rc.2 with the `@dsh-cc/cli` launcher installed.
 - The `dsh-cc-agents` plugin (see [Plugins](/guide/plugins)).
-- A dsh-cc build with the lane-2 delivery tools. A different
+- A dsh-cc build with the argument-review delivery tools. A different
   Claude-compatible host can load the `vwa-writing` skill without the
   necessary tools, so the workflow below will not run there.
 

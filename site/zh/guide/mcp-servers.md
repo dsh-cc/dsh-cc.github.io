@@ -91,7 +91,7 @@ dsh-cc 有一条刻意的 dsh-first 规则，Claude Code 没有对应机制：�
 先做一次性安装，让本地 `serena` 二进制进入 `PATH`：
 
 ```sh
-$ uv tool install git+https://github.com/oraios/serena@v1.7.0
+$ uv tool install git+https://github.com/oraios/serena@v2.1.0
 ```
 
 然后使用本地二进制，把它加入 `~/.dsh/.mcp.json`（或项目级 `.mcp.json`）：
@@ -111,19 +111,19 @@ $ uv tool install git+https://github.com/oraios/serena@v1.7.0
 
 重启会话后，用 `/doctor` 验证——它会在 `mcp.serena` 检查项下报告该连接。
 
-日常运维方面，代码智能健康 runbook 记录了两个 Serena 侧命令：
+日常运维方面，代码智能健康 runbook 记录了两个 Serena 侧命令，两者都使用已安装的 `serena` 二进制：
 
 ```bash
-$ uvx --from git+https://github.com/oraios/serena@v1.7.0 serena project health-check
+$ serena project health-check
 ```
 
 ```bash
-$ uvx --from git+https://github.com/oraios/serena@v1.7.0 serena project index
+$ serena project index
 ```
 
 runbook 的要点：
 
-- `health-check` 失败时退出码为 1（自 v1.7.0 起）；检查期间出现零匹配的 `find_symbol` 也算失败。它会另起一个独立的 uvx 实例和自己的语言服务器——校验的是项目配置，不是会话中的实时服务器。
+- `health-check` 失败时退出码为 1（自 v1.7.0 起）；检查期间出现零匹配的 `find_symbol` 也算失败。它会另起一个独立进程和自己的语言服务器——校验的是项目配置，不是会话中的实时服务器。
 - `index` 预热符号缓存，缓存按 worktree 隔离：即使主检出已建立索引，新 worktree 仍从冷缓存开始。预热是可选的——对大项目的长会话有用，其余情况可跳过。
 - 启动失败在日志里是响亮的，但不会告知模型（`failOnStartupError` 默认为 `true`）：如果 `mcp__serena__*` 调用莫名失败，先检查 harness 日志。
 

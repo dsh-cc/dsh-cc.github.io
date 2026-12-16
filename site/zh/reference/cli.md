@@ -1,7 +1,7 @@
 ---
 title: CLI 参数
 description: dsh-cc 可执行文件在启动 dsh --profile tui 之前接受的参数。
-distilled-from: dsh-cc v0.9.5 (4465ee18)
+distilled-from: dsh-cc v0.9.7 (2b06d703)
 ---
 
 # CLI 参数
@@ -16,7 +16,7 @@ $ npm install -g @deepseek-ai/dsh @dsh-cc/cli
 $ dsh-cc
 ```
 
-启动器在引导时会强制检查 harness 下限：已安装的 `dsh` 必须 **>= 0.2.2-rc.1**，否则拒绝启动。
+启动器在引导时会强制检查 harness 下限：已安装的 `dsh` 必须 **>= 0.2.2-rc.5**，否则拒绝启动。这道门禁比支持基线宽松（v0.9.7 声明的 `@deepseek-ai/dsh-*` peer 基线是 **0.3.0-rc.2**），所以旧版 harness 能启动，但不在支持范围内。
 
 ## 参数
 

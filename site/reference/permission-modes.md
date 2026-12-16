@@ -1,7 +1,7 @@
 ---
 title: Permission modes
 description: The five permission modes, the rule engine's rule forms and evaluation order, strict-rule auto mode and its risk classifier, and the /permissions and /auto-mode commands.
-distilled-from: dsh-cc v0.9.5 (4465ee18)
+distilled-from: dsh-cc v0.9.7 (2b06d703)
 ---
 
 # Permission modes
@@ -99,6 +99,32 @@ and package-runner prefixes (`python`, `node`, `npm run`, `npx`, …), and any
 PowerShell allow rule. "Allow for this session" grants apply to rule-derived
 asks in every non-plan mode.
 
+### MCP tool classification
+
+In `auto` mode an MCP tool call resolves a deterministic permission class
+before the classifier stage — and therefore before any System One gauge
+arbitration. `readOnly` behaves like a built-in read-only tool: plan mode
+auto-allows it and the gauge never arbitrates it. It ships as a curated table
+pinned to the 2026-11-15 tool list (`serena` only: `initial_instructions`,
+`find_symbol`, `find_referencing_symbols`, `find_declaration`,
+`find_implementations`, `get_symbols_overview`, `get_diagnostics_for_file`,
+`search_for_pattern`, `list_mcp_resources`, `read_mcp_resource`) and is also
+settable per server from trusted-layer settings via
+`permissions.mcpToolClasses`. `workspaceWrite` is settings-only — the curated
+table never asserts it — and skips gauge arbitration only behind a per-value
+protected screen: any argument string value matching an effective
+`permissions.protectedFiles` pattern turns the call into a deterministic ask.
+`permissions.trustMcpAnnotations` (default off) is the last fallback; a
+server-reported `readOnlyHint` skips the gauge only, never setting
+`workspaceWrite` and never widening plan mode.
+
+Resolution is per tool, ordered settings > curated > (opt-in) annotation: a
+present settings entry replaces the curated entry for its server (`"serena":
+{}` replaces it with nothing; `false` disables classification for that server,
+annotations included), a tool listed in both classes is unclassified, and an
+unclassified call keeps the ordinary gauge path. Explicit deny/ask rules, HIGH
+risk, and `bypassPermissions` still win over a classification.
+
 ### The opt-in LLM classifier stage
 
 `auto` can arm an **LLM risk-classifier stage** through the
@@ -193,6 +219,8 @@ The `permissions` namespace accepts:
 | `permissions.dangerousPatterns` | Patterns for the HIGH tier (replace semantics). |
 | `permissions.mediumPatterns` | Patterns replacing the curated MEDIUM tier (replace semantics). |
 | `permissions.criticalDeny` | Append-only list added to the bypass-immune critical tier. |
+| `permissions.mcpToolClasses` | `Record<server, { readOnlyTools?: string[]; workspaceWriteTools?: string[] } \| false>` — per-server MCP tool classification maps. `false` disables that server's entry (annotations included); a present-but-empty object replaces the curated table for that server. Tool names are server-local (no `mcp__` prefix). Trusted layers only (user, `--settings` flag, managed policy). |
+| `permissions.trustMcpAnnotations` | Boolean, default `false` — opt-in fallback to server-reported `readOnlyHint` annotations; a gauge skip only, never read-only amplification. Trusted layers only. |
 | `permissions.autoMode.hard_deny` / `soft_deny` / `allow` / `environment` | Classifier policy slots with `$defaults` expansion. |
 | `permissions.autoMode.classifyAllShell` | Suspend every bash/PowerShell allow rule in `auto`. |
 | `permissions.autoMode.classifier` | `{ enabled, route, timeoutMs, cacheMaxEntries }` arming the LLM stage, plus `secondPass`, `auditFullText`, `backend`, `gaugeAllowThreshold`, and `ambiguityAsk`. |

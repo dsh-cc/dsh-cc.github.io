@@ -91,7 +91,7 @@ If you are coming from Claude Code, `/mcp migrate` imports your Claude Code MCP 
 Install Serena once so a local `serena` binary is on `PATH`:
 
 ```sh
-$ uv tool install git+https://github.com/oraios/serena@v1.7.0
+$ uv tool install git+https://github.com/oraios/serena@v2.1.0
 ```
 
 Add it to `~/.dsh/.mcp.json` (or a project `.mcp.json`) using the local binary:
@@ -111,19 +111,19 @@ Avoid launching the server via `uvx --from git+…` — every server start would
 
 Restart the session, then verify with `/doctor` — it reports the connection under the `mcp.serena` check.
 
-For operational upkeep, the code-intelligence health runbook documents two Serena-side commands:
+For operational upkeep, the code-intelligence health runbook documents two Serena-side commands, both run with the installed `serena` binary:
 
 ```bash
-$ uvx --from git+https://github.com/oraios/serena@v1.7.0 serena project health-check
+$ serena project health-check
 ```
 
 ```bash
-$ uvx --from git+https://github.com/oraios/serena@v1.7.0 serena project index
+$ serena project index
 ```
 
 Notes from the runbook:
 
-- `health-check` exits 1 on failure (since v1.7.0); a zero-match `find_symbol` during the check counts as failure. It spawns a separate uvx instance with its own language server — it validates project configuration, not the live session's server.
+- `health-check` exits 1 on failure (since v1.7.0); a zero-match `find_symbol` during the check counts as failure. It spawns a separate process with its own language server — it validates project configuration, not the live session's server.
 - `index` pre-warms the symbol cache, which is per-worktree: a fresh worktree starts cold even if the main checkout is already indexed. Pre-warming is optional — useful for long sessions on large projects, skippable otherwise.
 - Startup failures are loud in logs but not told to the model (`failOnStartupError` defaults to `true`): if `mcp__serena__*` calls fail mysteriously, check the harness logs first.
 
