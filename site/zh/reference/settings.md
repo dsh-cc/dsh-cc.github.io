@@ -1,7 +1,7 @@
 ---
 title: 设置级联
 description: dsh-cc 如何在五个层级间解析 settings.json、合并它们，并安全地应用环境变量。
-distilled-from: dsh-cc v0.9.5 (4465ee18)
+distilled-from: dsh-cc v0.9.7 (2b06d703)
 ---
 
 # 设置级联
@@ -119,7 +119,7 @@ PATH
 | `cc-post-edit-verify` | `enabled`（true）、`rules`（[]）、`debounce-ms`（5000） | 在 `edit`/`write` 结果被接受后运行你声明的验证命令，并把结果追加到同一条工具结果中。自 2026-11-11 起默认开启（此前需主动开启）；默认 `rules` 为空时不生效——在声明至少一条规则前什么都不会运行。**仅限用户层**（`~/.dsh/settings.json`）；project 层的规则永远不会被读取。 | [交互基础](/zh/guide/interactive-basics) |
 | `cc-edit-recovery-hint` | `enabled`（true） | 当 `edit` 因多行 `old_string` 找不到匹配而失败时，追加一条固定的恢复建议。自 2026-10-16 起默认开启（此前 ships dark）。**仅限用户层**；project 层永远不会被读取。 | [交互基础](/zh/guide/interactive-basics) |
 | `cc-compaction-cost-gate` | `enabled`（false）、`mode`（dry-run）、`margin`（1.0）、`cooldown-ms`（600000） | 默认关闭；在真正执行 compaction 前先评估压缩收益是否抵得过重写成本，每次真实压缩后进入冷却期。 | [交互基础](/zh/guide/interactive-basics) |
-| `cc-completion-gate` | `enabled`（true）、`nudges-per-session`（1） | 回执台账，外加每个会话一次提醒：当某次轮次停止声称已完成（"tests pass"、"committed"、…）却没有相匹配的已执行证据时触发。无论开关如何，哈希回执字段都会记录；经过隐私擦除的 bash 命令头部（≤200 字节）只在开启期间采集。自 2026-11-11 起默认开启（此前 ships dark）。**仅限用户层。** | [交互基础](/zh/guide/interactive-basics) |
+| `cc-completion-gate` | `enabled`（true）、`nudges-per-session`（1）、`mode`（nudge）、`enforce-max-cycles`（3，范围 1-10） | 回执台账，外加每个会话一次提醒：当某次轮次停止声称已完成（"tests pass"、"committed"、…）却没有相匹配的已执行证据时触发。无论开关如何，哈希回执字段都会记录；经过隐私擦除的 bash 命令头部（≤200 字节）只在开启期间采集。自 2026-11-11 起默认开启（此前 ships dark）。**仅限用户层。** 选择加入的 `mode: 'enforce'` 会把一次性提醒升级为有界强制执行循环：当某一轮的最终消息仍带有未匹配的完成声称，就重新打开该轮，直到这些声称被成功的执行回执满足、模型在字面上撤回该声称短语，或循环配额耗尽（轮次结束时追加终结性的 `completion-gate/unverified` 标记）；评估阶段的 fail-open 会跳过强制执行与该标记。 | [交互基础](/zh/guide/interactive-basics) |
 | `retry-attendant` | `enabled`（true）、`guidance`（true）、`escalate`（true）、`expire-minutes`（10） | 针对结果不明确的变更类工具调用，"先验证后重试"专员按类别给出建议行；过期窗口内完全相同的重试会升级为询问（ask）。自 2026-10-16 起默认开启（此前需主动开启）。**仅限用户层。** | [交互基础](/zh/guide/interactive-basics) |
 | `progress-rebuild` | `enabled`（true）、`max-lines`（120）、`include-verified`（true） | 在一次成功的 compaction 之后，把一份结构化进度简报注入 compaction 之后构建的第一个模型请求。自 2026-10-16 起默认开启（此前 ships dark）。 | [交互基础](/zh/guide/interactive-basics) |
 | `cc-turn-rules` | `enabled`（true）、`max-result-bytes`（200000）、`regex-cache-size`（64）、`judged.enabled`（true）、`repeat-reminder.enabled`（true）、`repeat-reminder.thresholds`（[3,5,8]）、`repeat-reminder.include`/`exclude`（[]）、`repeat-reminder.arguments-preview-chars`（500） | Turn rules：带 `trigger` 正则的 Cursor 插件规则在正则命中时作为建议性提醒注入。默认开启，但在存在这类规则之前没有任何效果。该命名空间还携带内置的 repeat-reminder（自 2026-11-11 起默认开启，此前 ships dark；把 `repeat-reminder.enabled` 设为 false 可退出）：当顶层 agent 连续多次发出参数完全相同的同一工具调用时，会在每个默认阈值（`[3,5,8]`）处触发一条建议性提醒，下一次用户输入会重置计数。`judged.enabled` 同样自 2026-11-11 起开启，但当前不生效——judged 引擎仍只是设计稿，尚无任何组件消费该开关。**仅用户层。** | [插件](/zh/guide/plugins) |
@@ -142,7 +142,7 @@ PATH
 
 | 命名空间 | 键（默认值） | 调优对象 |
 | --- | --- | --- |
-| `vwa-argument` | `semantic-enabled`（false）、`review-alias`（sonnet）、`review-claims-batch-size`（1，范围 1-4） | Lane-2 论证工具：`semantic-enabled` 控制语义工具的挂载——为 false 时语义工具不挂载，但 `/vwa` 命令仍然挂载，语义评审处于不生效状态；`review-alias` 是审查方使用的模型别名；`review-claims-batch-size` 决定连续的 `claims` 评审任务如何成批。 |
+| `vwa-argument` | `semantic-enabled`（false）、`review-alias`（sonnet）、`review-claims-batch-size`（1，范围 1-4） | 论证评审工具：`semantic-enabled` 控制语义工具的挂载——为 false 时语义工具不挂载，但 `/vwa` 命令仍然挂载，语义评审处于不生效状态；`review-alias` 是审查方使用的模型别名；`review-claims-batch-size` 决定连续的 `claims` 评审任务如何成批。 |
 | `vwa-evidence` | `enabled`（vwa preset 内为 true）、`nudge-budget`（4） | VWA 项目的证据工具，包括其 nudge 预算。 |
 | `vwa-preset` | `selectedDefault`（缺省） | `/preset` 指向的已保存默认 agent preset；缺省表示部署默认值 `cc`。 |
 

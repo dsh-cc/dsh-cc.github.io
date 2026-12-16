@@ -10,7 +10,7 @@ description: dsh-cc 如何通过 dsh profile 与 bundle 完成自身组合，以
 - **故事 A —— dsh 原生组合。** dsh-cc 本身以普通 dsh 插件的形式安装，按 `@dsh-cc/bundle-*` 包分组并挂载到 dsh profile 中。你的本地微调放在 `cordis.patch.yml` 文件里。
 - **故事 B —— 加载 Claude Code 插件。** 通过 cc-plugin-loader，dsh-cc 可以发现并挂载磁盘上已有的 Claude Code 插件（一个 `plugin.json` 清单加若干组件目录），让你手头的插件资产继续可用。
 
-前置条件：dsh >= 0.2.2-rc.1，并安装 `@dsh-cc/cli` 启动器（`npm install -g @dsh-cc/cli`）。
+前置条件：dsh >= 0.3.0-rc.2，并安装 `@dsh-cc/cli` 启动器（`npm install -g @dsh-cc/cli`）。
 
 ## 故事 A：dsh profile 与 bundle
 
@@ -160,7 +160,7 @@ repeatGap: 10                   # turn stops before re-arm; default 10
 
 ## 官方插件
 
-五个官方插件通过 `dsh-cc` marketplace 发布。
+七个官方插件通过 `dsh-cc` marketplace 发布：子代理通道、文档写作工具包、上下文分流门禁、两条外部模型桥接、数学研究，以及 dsh-cc 工作模式。
 
 ### dsh-cc-agents —— critic、executor 与 marathon 子代理
 
@@ -195,6 +195,10 @@ repeatGap: 10                   # turn stops before re-arm; default 10
 - 如果你的 workspace 定义了名为 `deep-reasoner` 或 `fast-worker` 的文件型 agent，裸名会解析到你的 workspace 定义；插件副本只能通过精确的限定 id 寻址。两者都会出现在 agent 目录中，插件副本可通过其描述区分。
 - 这三个 agent 请求 `opus` / `sonnet` / `fable` 别名但不要求其存在：未配置的别名会退化为继承父级路由——功能不受影响，只是失去快慢通道分离。
 
+critic 对计划或设计的评审以 `VERDICT` 开头——`GO`、`GO-WITH-CHANGES` 或 `NO-GO`；当它被要求阅读的材料缺失或不匹配时为 `BLOCKED`——随后是按严重度排序、锚定到 `file:line` 的问题清单。派发时请给出材料的路径和钉定版本，并附上这份输出契约；只写一句“评审一下”，得到的是附和，不是缺陷。
+
+在开发检出（dev checkout）中不需要那两条 `/plugin update` 命令：`scripts/sync-local-profile.sh` 同步完 `@dsh-cc` 的库之后会自行刷新已安装的插件缓存，因此重新构建加一次同步就够了。刷新会比较插件源码的指纹与缓存目录中的戳记，并在同一版本下就地重建缓存——正是版本未变时 `/plugin update` 跳过的那一步——所以那两条命令只适用于正式发布安装。
+
 ### Serena hooks（带门槛）
 
 插件还附带可选的 Serena 代码智能 hooks：PreToolUse 提醒挂在 `read`/`grep`（以及 serena 工具调用）上，在一连串原始读取/grep 之后把模型往符号工具方向推一把——短 deny 加提醒，每个会话内严格限频——SessionEnd 则清理该会话的 hook 状态目录 `<project>/.serena/hook_data/<session-id>/`。
@@ -202,8 +206,10 @@ repeatGap: 10                   # turn stops before re-arm; default 10
 两者都是双重门槛下的静默空操作，除非当前会话的项目已完成 serena 接入（从会话工作目录向上、经过 git 顶层找到 `.serena/project.yml`）**并且** `serena-hooks` 在 `PATH` 上可解析：
 
 ```sh
-uv tool install git+https://github.com/oraios/serena@v1.7.0
+uv tool install git+https://github.com/oraios/serena@v2.1.0
 ```
+
+所固定的安装版本提供 `serena`、`serena-agent` 和 `serena-hooks`；健康检查和索引使用已安装的 `serena` 二进制，而不是通过 `uvx` 重新解析一个可能不同的版本。
 
 门槛包装器把 `SERENA_HOME` 钉在 `<repo>/.serena`：serena 默认的 `~/.serena/hook_data` 在会话沙箱之外，而 serena 会吞掉写入失败——不钉住的话计数器永远不落盘，hooks 静默失效。`.serena/hook_data/` 已加入 gitignore；状态按会话 id 存放，会话结束时移除。
 
@@ -277,6 +283,18 @@ shunt worker 固定 `model: haiku`。如果你的部署没有配置 haiku 别名
 - 非空的 `BASH_ENV` 或 `ENV` 会解除通道武装。在 dsh-cc 自身仓库的开发会话中会拒绝武装（`anchor-under-writable-root`）。
 
 **安全模型。** 安装 bridge 意味着对这一种命令形式放弃人工检查点。无人值守的 CLI 可以运行外层沙箱允许的任何子进程，包括 git push、ssh、云 CLI 和不受限的网络；只有文件系统写边界成立。恶意的提示词或仓库内容可以读取影子凭据。卸载或禁用插件就是关闭开关。
+
+### dsh-cc-math —— 用 Lean 4 做数学研究
+
+官方数学研究插件。它提供一个技能 **`math-research`**（`/plugin install dsh-cc-math@dsh-cc`）：把自然语言命题转成 Lean 4 陈述并记录分级的形式化保真结论，在固定预算下借助 Mathlib 前提检索搜索证明，并运行只有通过独立评估器才接受结果的发现循环。只有 Lean 内核是证明的权威；保真判定是分级给出的，不默认成立。
+
+建议使用 Node 24：前提检索和经验库使用 `node:sqlite` 的 FTS5，缺失时脚本以版本诊断失败退出，而不是静默降级。插件会在工作区的 `.math/env/` 下一次性准备固定版本的 Lean 4 与 Mathlib——这是唯一的联网步骤，也不会写入主目录。Python `>=3.10` 加 `sympy` 可选，用于计算检查：缺少时 `computation_verified` 为 `not-applicable`，不会是 `pass`。
+
+### dsh-cc-mode —— dsh-cc 工作模式
+
+增加 dsh-cc 工作模式，输入 `/dsh-cc-mode` 即可激活（`/plugin install dsh-cc-mode@dsh-cc`）：计划优先门禁、对不可逆或高成本选择的三席评审、证据纪律，以及覆盖 8 个 playbook 的路由化工作——`investigation`、`bug-fix`、`feature`、`refactoring`、`design-doc`、`ship-pr`、`long-run` 和 `pause-safely`。它还提供面向普通子代理的 worker 契约。
+
+不可逆操作是被逐一列举的，且只有顶层处于该模式中的 agent 可以执行，执行时必须由操作者确认具体操作。该模式没有持久化标志：模式状态是对话上下文、todo 列表，以及长时间运行时的一个 goal 目标，因此再次输入 `/dsh-cc-mode` 即可重建。
 
 ## 编写一个插件
 

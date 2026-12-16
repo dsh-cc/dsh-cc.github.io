@@ -1,7 +1,7 @@
 ---
 title: 参考
 description: dsh-cc 参考页速查目录——参数、环境变量、命令与配置。
-distilled-from: dsh-cc v0.9.5 (4465ee18)
+distilled-from: dsh-cc v0.9.7 (2b06d703)
 ---
 
 # 参考

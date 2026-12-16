@@ -9,9 +9,9 @@ description: 用来源证据、论断标记、论证图和语义评审通道来�
 
 ## 前置条件
 
-- dsh >= 0.2.2-rc.1，并安装 `@dsh-cc/cli` 启动器。
+- dsh >= 0.3.0-rc.2，并安装 `@dsh-cc/cli` 启动器。
 - `dsh-cc-agents` 插件（见[插件](/zh/guide/plugins)）。
-- 带 lane-2 交付工具的 dsh-cc 构建。其他 Claude 兼容宿主可以加载 `vwa-writing` 技能，但没有必要的工具，下面的工作流无法在那里运行。
+- 带论证评审交付工具的 dsh-cc 构建。其他 Claude 兼容宿主可以加载 `vwa-writing` 技能，但没有必要的工具，下面的工作流无法在那里运行。
 
 ## 安装步骤
 

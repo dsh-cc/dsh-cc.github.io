@@ -1,7 +1,7 @@
 ---
 title: Slash commands
 description: Reference catalog of every slash command in dsh-cc — preset (harness) commands and TUI-local commands, with parity status.
-distilled-from: dsh-cc v0.9.5 (4465ee18)
+distilled-from: dsh-cc v0.9.7 (2b06d703)
 ---
 
 # Slash commands

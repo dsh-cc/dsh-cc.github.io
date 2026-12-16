@@ -1,7 +1,7 @@
 ---
 title: 环境变量
 description: dsh-cc 读取和设置的环境变量一览，默认值取自 launcher 与 TUI 源码。
-distilled-from: dsh-cc v0.9.5 (4465ee18)
+distilled-from: dsh-cc v0.9.7 (2b06d703)
 ---
 
 # 环境变量
@@ -27,6 +27,7 @@ launcher 传递给 TUI 插件的恢复/工作树（worktree）约定，以及 TU
 | `DSH_CCTUI_ALLOW_NO_TTY` | *（未设置）* | 设为 `'1'` 允许在非交互终端（stdout 不是 TTY）下挂载 TUI。 |
 | `NODE_COMPILE_CACHE` | `<DSH_HOME>/.cache/node-compile-cache` | Node 的模块编译缓存目录。launcher 在派生的 `dsh` 子进程上为其设置默认值，使编译产物跨启动复用；用户已设置的值始终优先。 |
 | `DSH_CC_DISABLE_EXIT_TIP` | *（未设置）* | 设为 `'1'` 关闭 TUI 退出时打印的会话 id / 恢复命令提示。 |
+| `DSH_CC_SESSION_STORE` | *（未设置）* | 选择加入的 SQLite 会话持久化：当设为 `sqlite` 时，会话存储挂载 harness 的 SQLite 后端——单一共享数据库、压缩帧、空闲会话归档、存储压实，并在打开时导入旧有 JSONL——而非默认的 JSONL 后端。 |
 | `CLAUDE_CODE_OUTPUT_TOKEN_CONTINUATION_CAP` | `3` | 每轮输出 token 上限触发的自动续跑次数上限；`0` 禁用，非法值回退到 3。 |
 | `CLAUDE_CODE_AGENT_ERROR_CONSECUTIVE_CAP` | `3` | 连续多少次 API 错误后展示持久通知。 |
 | `CLAUDE_CODE_AGENT_ERROR_TOTAL_CAP` | `20` | 累计错误的通知阈值。 |

@@ -52,6 +52,10 @@ UI 遵循设置中的 `permissions.defaultMode`：statusline、会话切换、Sh
 2. **求值有序且 deny 优先。** 先是免疫绕过的拒绝，然后是风险分类器，接着是整工具 deny 和内容 deny，再按来源优先级依次是整工具 ask、内容 ask、内容 allow，然后是模式短路，最后是整工具 allow 作为粗粒度默认。在所有模式下，内容 deny 都胜过任何 allow。shell 命令按片段匹配：allow 必须匹配 `a && b` 的每一个片段。无匹配则透传给下游监听器——最终是审批环节，仍可能询问。
 3. **模式是会话事件。** `permission/mode` 事件类型在插件加载时注册，持久化恢复时可用；设置变更通过 `rebuild()` 重置分类器状态。
 
+### MCP 工具规则
+
+裸 `mcp__<server>` 规则是服务器级的：它匹配该服务器的每一次 `mcp__<server>__<tool>` 调用，语义与 Claude Code 相同。`auto` 模式的规则过滤不会挂起这种形式——它既不是 shell allow，也不是 `Task`/`Agent` allow——因此在 `auto` 下 `permissions.allow: ["mcp__serena"]` 同样能放行该服务器的工具。`auto` 如何在分类器阶段看到 MCP 调用之前就对它们分类，见[权限模式](/zh/reference/permission-modes)。
+
 ## 风险分类器
 
 静态风险分类器在所有模式下运行（`classifierEnabled`，默认开启），把 shell 命令分为三档：

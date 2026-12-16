@@ -1,7 +1,7 @@
 ---
 title: Environment variables
 description: The environment variables dsh-cc reads and sets, with defaults from the launcher and TUI source.
-distilled-from: dsh-cc v0.9.5 (4465ee18)
+distilled-from: dsh-cc v0.9.7 (2b06d703)
 ---
 
 # Environment variables
@@ -28,6 +28,7 @@ source at v0.8.0-rc.2, plus one compatibility variable from the plugin loader.
 | `DSH_CCTUI_ALLOW_NO_TTY` | *(unset)* | Set to `'1'` to allow mounting the TUI without an interactive terminal (stdout not a TTY). |
 | `NODE_COMPILE_CACHE` | `<DSH_HOME>/.cache/node-compile-cache` | Node's module-compile cache directory. The launcher defaults it on the spawned `dsh` child so compiled modules are reused across boots; a user-set value always wins. |
 | `DSH_CC_DISABLE_EXIT_TIP` | *(unset)* | Set to `'1'` to disable the session-id/resume-command tip the TUI prints when it quits. |
+| `DSH_CC_SESSION_STORE` | *(unset)* | Opt-in SQLite session persistence: when set to `sqlite`, the session store mounts the harness SQLite backend — one shared database, compressed frames, idle-session archiving, store compaction, and legacy JSONL imported on open — instead of the default JSONL backend. |
 | `CLAUDE_CODE_OUTPUT_TOKEN_CONTINUATION_CAP` | `3` | Max output-token-ceiling auto-continuations per turn; `0` disables the behavior, an invalid value falls back to 3. |
 | `CLAUDE_CODE_AGENT_ERROR_CONSECUTIVE_CAP` | `3` | Consecutive API errors at which a durable notice is surfaced. |
 | `CLAUDE_CODE_AGENT_ERROR_TOTAL_CAP` | `20` | Cumulative-error notice threshold. |
